@@ -11,3 +11,12 @@ Berberler için tek sayfalık, statik (HTML/CSS/JS) tanıtım siteleri. Derleme 
 Örnek: `sihirli-eller/` — önizleme: `sihirli-eller/preview-mobile.png`.
 
 Sayfalar `noindex, nofollow` içerir; arama motorlarına açılmaz.
+
+## Mevcut demolar
+
+- `sihirli-eller/` — şablon (altın + antrasit)
+- `lara-erkek-berberi/` — lacivert + bakır
+- `by-sems/` — beyaz/siyah + kırmızı (minimal)
+- `marjinal/` — koyu yeşil + altın
+
+Yeni demolar saç modeli fotoğraflarını `../sihirli-eller/img/` klasöründen ortak kullanır. Karşılaştırma görseli: `demolar-mobil-yan-yana.png`.
