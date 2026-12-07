@@ -13,4 +13,5 @@ Bunlar **örnek görsellerdir**; işletme kendi çalışmalarının fotoğraflar
 | Side Part | `img/sidepart.webp` | [https://pixabay.com/photos/haircut-model-male-man-hairstyle-1007897/](https://pixabay.com/photos/haircut-model-male-man-hairstyle-1007897/) | Renee_Olmsted_Photography |
 | Textured Quiff | `img/quiff.webp` | [https://pixabay.com/photos/portrait-people-adult-man-face-3353699/](https://pixabay.com/photos/portrait-people-adult-man-face-3353699/) | Erik_Lucatero |
 | Kıvırcık Stil | `img/curly.webp` | [https://pixabay.com/photos/corset-man-curls-portrait-beauty-6243486/](https://pixabay.com/photos/corset-man-curls-portrait-beauty-6243486/) | dkrasavtseva |
-| Crop | _yok_ | Pixabay'de uygun, net bir erkek crop fotoğrafı bulunamadı; kartta "görsel eklenecek" yer tutucusu gösterilir. | – |
+
+**Not:** Crop stili için Pixabay'de uygun, net bir erkek fotoğrafı bulunamadığından (french crop, short fringe, textured crop, caesar haircut aramaları denendi) bu stil sayfadan kaldırıldı.
