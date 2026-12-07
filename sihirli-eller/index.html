@@ -144,19 +144,16 @@ nav a:hover{color:var(--gold2)}
 /* styles */
 .styles{grid-template-columns:repeat(2,1fr)}
 @media(min-width:760px){.styles{grid-template-columns:repeat(4,1fr)}}
-.style{cursor:pointer;text-align:center;padding:14px 10px 16px;font:inherit;color:inherit;position:relative}
-.style svg{width:100%;max-width:120px;margin:0 auto 8px}
+.style{cursor:pointer;text-align:center;padding:0;font:inherit;color:inherit;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.style .txt{padding:12px 10px 16px}
+.photo{display:block;flex:none;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#1b1b20}
+.photo.none{display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;border-bottom:1px dashed #5a5232;color:var(--muted);font-size:.8rem;line-height:1.4}
 .style b{display:block;font-family:var(--serif);font-size:1.02rem;color:var(--text)}
 .style small{display:block;color:var(--muted);font-size:.8rem;margin-top:4px;line-height:1.4}
-.style.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset,0 10px 26px rgba(212,175,55,.15);background:#2c2a22}
-.style.on::after{content:"✓";position:absolute;top:8px;right:10px;color:#17171b;background:var(--gold);width:22px;height:22px;border-radius:50%;font-size:.8rem;line-height:22px;font-weight:700}
+.style.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 10px 26px rgba(212,175,55,.2);background:#2c2a22}
+.style.on::after{content:"✓";position:absolute;top:8px;right:8px;color:#17171b;background:var(--gold);width:22px;height:22px;border-radius:50%;font-size:.8rem;line-height:22px;font-weight:700}
 .picked{margin-top:18px;min-height:26px;color:var(--gold2);font-size:.92rem}
 .picked a{color:var(--text)}
-.head-skin{fill:#30303a;stroke:#8d7a3a;stroke-width:1.2}
-.hair{fill:var(--gold);stroke:#17171b;stroke-width:.8;transition:fill .3s}
-.style:hover .hair,.rec:hover .hair{fill:var(--gold2)}
-.hair-soft{fill:none;stroke:var(--gold);stroke-width:1.2;opacity:.55;stroke-dasharray:1.5 2.5;stroke-linecap:round}
-.face-feat{fill:none;stroke:#8d8878;stroke-width:1.5;stroke-linecap:round}
 
 /* face shapes */
 .faces{grid-template-columns:repeat(3,1fr)}
@@ -173,7 +170,8 @@ nav a:hover{color:var(--gold2)}
 @media(min-width:700px){.recgrid{grid-template-columns:repeat(3,1fr)}}
 .rec{display:flex;gap:14px;align-items:center;text-align:left;cursor:pointer;font:inherit;color:inherit;animation:rise .5s both}
 .rec:nth-child(2){animation-delay:.08s}.rec:nth-child(3){animation-delay:.16s}
-.rec svg{width:64px;flex:none}
+.rec .photo{width:76px;height:76px;flex:none;border-radius:10px;aspect-ratio:auto}
+.rec .photo.none{font-size:.62rem;padding:4px;border:1px dashed #5a5232;border-radius:10px}
 .rec b{font-family:var(--serif);display:block;color:var(--text)}
 .rec span{font-size:.86rem;color:var(--muted);display:block;line-height:1.4}
 .rec.on{border-color:var(--gold);background:#2c2a22}
@@ -288,6 +286,7 @@ dialog .btn{margin-top:8px;width:100%}
     <p class="lead reveal" data-i18n="styles_lead"></p>
     <div class="grid styles" id="styleGrid"></div>
     <p class="picked" id="picked" aria-live="polite"></p>
+    <p class="tiny" data-i18n="photo_note"></p>
   </div>
 </section>
 
@@ -393,6 +392,7 @@ const T = {
   call_now:"Hemen Ara", wa_book:"WhatsApp'tan Randevu", wa_chat:"WhatsApp ile Yaz",
   services_title:"Hizmetlerimiz", price:"Fiyat bilgisi için arayın",
   styles_title:"Saç Tarzınızı Seçin", styles_lead:"Bir stile dokunun; seçiminiz randevu formuna otomatik eklenir.",
+  photo_note:"Örnek görsel; kendi çalışmalarınızla değiştirilebilir.", photo_alt:"Örnek görsel: {s} saç modeli", photo_missing:"Görsel eklenecek",
   picked_none:"", picked_yes:"Seçilen stil: <b>{s}</b> — randevu formuna eklendi. <a href=\"#randevu\">Randevuya git →</a>",
   face_title:"Yüz Şeklinize Göre Öneri", face_lead:"Yüz şeklinizi seçin, size uygun stilleri ve nedenlerini görün.",
   face_for:"{f} yüz için öneriler", face_tap:"Bir öneriye dokunarak stili seçebilirsiniz.", face_sel:"Seçmek için dokunun", face_selected:"Seçildi ✓",
@@ -415,6 +415,7 @@ const T = {
   call_now:"Call Now", wa_book:"Book on WhatsApp", wa_chat:"Message on WhatsApp",
   services_title:"Our Services", price:"Call for pricing",
   styles_title:"Pick Your Hair Style", styles_lead:"Tap a style; your choice is added to the booking form automatically.",
+  photo_note:"Sample image; can be replaced with your own work.", photo_alt:"Sample image: {s} hairstyle", photo_missing:"Image to be added",
   picked_none:"", picked_yes:"Selected style: <b>{s}</b> — added to the booking form. <a href=\"#randevu\">Go to booking →</a>",
   face_title:"Suggestions by Face Shape", face_lead:"Choose your face shape to see matching styles and why they work.",
   face_for:"Suggestions for a {f} face", face_tap:"Tap a suggestion to select that style.", face_sel:"Tap to select", face_selected:"Selected ✓",
@@ -437,31 +438,21 @@ const t = (k, v) => { let s = T[lang][k] ?? k; if (v) for (const x in v) s = s.r
 
 /* ---------- Veri: saç stilleri / yüz şekilleri ---------- */
 const STYLES = [
- {id:"fade",   tr:["Fade","Yanlar ve ense kademeli kısalır; temiz, modern görünüm."], en:["Fade","Sides and neck taper gradually; a clean, modern look."]},
- {id:"undercut",tr:["Undercut","Yanlar kısa, üst uzun; belirgin kontrast."], en:["Undercut","Short sides, longer top; strong contrast."]},
- {id:"pompadour",tr:["Pompadour","Önde yükselen, geriye taranan hacimli üst."], en:["Pompadour","Voluminous top swept up at the front and back."]},
- {id:"crop",   tr:["Crop","Kısa, dokulu üst ve alna inen kısa kâkül."], en:["Crop","Short textured top with a short fringe."]},
- {id:"buzz",   tr:["Buzz Cut","Tüm saç eşit ve kısa; bakımı en kolay."], en:["Buzz Cut","Even, very short length; easiest upkeep."]},
- {id:"sidepart",tr:["Side Part","Yandan ayrılmış, taranmış klasik şık görünüm."], en:["Side Part","Classic, combed look with a defined side parting."]},
- {id:"quiff",  tr:["Textured Quiff","Dokulu, yukarı ve öne yönlenen hacimli üst."], en:["Textured Quiff","Textured top styled up and forward."]},
- {id:"curly",  tr:["Kıvırcık Stil","Doğal bukleleri öne çıkaran hacimli kesim."], en:["Curly Style","Voluminous cut that shows off natural curls."]}
+ {id:"fade",img:"img/fade.webp",   tr:["Fade","Yanlar ve ense kademeli kısalır; temiz, modern görünüm."], en:["Fade","Sides and neck taper gradually; a clean, modern look."]},
+ {id:"undercut",img:"img/undercut.webp",tr:["Undercut","Yanlar kısa, üst uzun; belirgin kontrast."], en:["Undercut","Short sides, longer top; strong contrast."]},
+ {id:"pompadour",img:"img/pompadour.webp",tr:["Pompadour","Önde yükselen, geriye taranan hacimli üst."], en:["Pompadour","Voluminous top swept up at the front and back."]},
+ {id:"crop", img:null,tr:["Crop","Kısa, dokulu üst ve alna inen kısa kâkül."], en:["Crop","Short textured top with a short fringe."]},
+ {id:"buzz",img:"img/buzz.webp",   tr:["Buzz Cut","Tüm saç eşit ve kısa; bakımı en kolay."], en:["Buzz Cut","Even, very short length; easiest upkeep."]},
+ {id:"sidepart",img:"img/sidepart.webp",tr:["Side Part","Yandan ayrılmış, taranmış klasik şık görünüm."], en:["Side Part","Classic, combed look with a defined side parting."]},
+ {id:"quiff",img:"img/quiff.webp",  tr:["Textured Quiff","Dokulu, yukarı ve öne yönlenen hacimli üst."], en:["Textured Quiff","Textured top styled up and forward."]},
+ {id:"curly",img:"img/curly.webp",  tr:["Kıvırcık Stil","Doğal bukleleri öne çıkaran hacimli kesim."], en:["Curly Style","Voluminous cut that shows off natural curls."]}
 ];
-const HAIR = {
- fade:     '<path class="hair" d="M27 54C25 32 38 22 50 22C62 22 75 32 73 54C71 46 68 42 50 42C32 42 29 46 27 54Z"/><path class="hair-soft" d="M27.500 58C27 64 28 70 31 76M72.500 58C73 64 72 70 69 76"/>',
- undercut: '<path class="hair" d="M28 52C20 28 44 14 62 18C80 22 80 38 72 52C70 44 64 40 50 40C36 40 30 44 28 52Z"/><path class="hair-soft" d="M27.500 58C27 64 28 70 31 76M72.500 58C73 64 72 70 69 76"/>',
- pompadour:'<path class="hair" d="M28 52C14 24 36 4 62 8C86 12 82 38 72 52C70 42 62 38 50 38C38 38 30 42 28 52Z"/>',
- crop:     '<path class="hair" d="M27 54C25 32 38 24 50 24C62 24 75 32 73 54L71 44Q50 38 29 44Z"/>',
- buzz:     '<path class="hair" style="fill-opacity:.4" d="M28 54C26 34 38 26 50 26C62 26 74 34 72 54C70 46 66 43 50 43C34 43 30 46 28 54Z"/><path class="hair-soft" d="M36 34h1M44 30h1M52 29h1M60 31h1M66 37h1M32 42h1M70 44h1M48 36h1M58 37h1"/>',
- sidepart: '<path class="hair" d="M27 54C23 30 40 22 56 24C72 26 78 40 73 54C70 44 62 40 54 38C42 36 32 42 27 54Z"/><path d="M46 25C47 30 49 34 52 38" fill="none" stroke="#17171b" stroke-width="1.400"/>',
- quiff:    '<path class="hair" d="M27 54C23 38 27 30 31 24L37 30L41 16L49 28L57 12L62 28L70 20L73 34C77 42 75 48 73 54C70 44 62 40 50 40C38 40 30 44 27 54Z"/>',
- curly:    '<g class="hair"><circle cx="34" cy="42" r="9"/><circle cx="44" cy="32" r="10"/><circle cx="56" cy="30" r="10"/><circle cx="67" cy="38" r="10"/><circle cx="72" cy="50" r="7"/><circle cx="28" cy="52" r="7"/><circle cx="50" cy="40" r="8"/></g>'
+const photo = id => {
+  const st = styleById(id), name = st[lang][0];
+  return st.img
+    ? `<img class="photo" src="${st.img}" width="300" height="300" loading="lazy" decoding="async" alt="${t("photo_alt",{s:name})}">`
+    : `<div class="photo none" role="img" aria-label="${name}">${t("photo_missing")}</div>`;
 };
-const headSVG = id => `<svg viewBox="0 0 100 120" aria-hidden="true">
- <path class="head-skin" d="M40 86L38 112Q50 119 62 112L60 86Z"/>
- <ellipse class="head-skin" cx="26.500" cy="62" rx="4" ry="7"/><ellipse class="head-skin" cx="73.500" cy="62" rx="4" ry="7"/>
- <path class="head-skin" d="M27 56C27 40 36 33 50 33C64 33 73 40 73 56C73 78 63 92 50 92C37 92 27 78 27 56Z"/>
- ${HAIR[id]}
- <path class="face-feat" d="M37 61q4-3 8 0M55 61q4-3 8 0M44 77q6 3 12 0"/></svg>`;
 
 const FACES = [
  {id:"oval",   tr:"Oval", en:"Oval", icon:'<ellipse cx="30" cy="35" rx="18" ry="26"/>',
@@ -542,7 +533,7 @@ function renderServices(){
 function renderStyles(){
   const g = $("#styleGrid"); g.innerHTML = "";
   STYLES.forEach(s => {
-    const b = el("button","card style"+(s.id===selStyle?" on":""), headSVG(s.id)+`<b>${s[lang][0]}</b><small>${s[lang][1]}</small>`);
+    const b = el("button","card style"+(s.id===selStyle?" on":""), photo(s.id)+`<div class="txt"><b>${s[lang][0]}</b><small>${s[lang][1]}</small></div>`);
     b.type = "button"; b.setAttribute("aria-pressed", s.id===selStyle);
     b.onclick = () => pickStyle(s.id===selStyle ? "" : s.id);
     g.appendChild(b);
@@ -568,7 +559,7 @@ function renderRecs(){
   const g = el("div","grid recgrid");
   f.recs.forEach(([id,why]) => {
     const on = id===selStyle;
-    const b = el("button","card rec"+(on?" on":""), headSVG(id)+`<div><b>${styleById(id)[lang][0]}</b><span>${why[lang]}</span><em>${on?t("face_selected"):t("face_sel")}</em></div>`);
+    const b = el("button","card rec"+(on?" on":""), photo(id)+`<div><b>${styleById(id)[lang][0]}</b><span>${why[lang]}</span><em>${on?t("face_selected"):t("face_sel")}</em></div>`);
     b.type="button";
     b.onclick = () => pickStyle(id, true);
     g.appendChild(b);
