@@ -37,3 +37,11 @@ Yeni demolar saç modeli fotoğraflarını `../sihirli-eller/img/` klasöründen
 - `altintas-hair/` — Altıntaş Hair Studio (#f5efe3 + #a8741a)
 - `as-team-barbershop/` — A.S Team Barbershop (#eef2f7 + #1f6feb)
 - `legend-mens-hair/` — Legend Man's Hair Salon (#1b1b1f + #d5d9e0)
+
+## Üçüncü grup (12 demo)
+
+Üretici `close_sat` alanını da destekler (Cumartesi farklı kapanış). Önizleme: `demolar-yeni-12-ornek-2.png` (Pablos, ER-SE, İlker). Pazar hepsi kapalı.
+
+- `muhammet-sac-tasarimi/` (#190808 + #ff4d4d) · `barber-ilker/` (#0a2622 + #5eead4) · `er-se-hair/` (açık #fdf0f4 + #c2255c) · `sait-erkek-kuaforu/` (#1e2210 + #d9c35a)
+- `barbers-tefo/` (#06222b + #22d3ee) · `pablos-barber/` (#240a24 + #ff4fd8) · `berber-ibrahim/` (açık #eaf1e6 + #2f6b3a) · `no7barbers/` (#0e0e10 + #ff8c1a)
+- `roma-erkek-kuaforu/` (açık #f6ede1 + #c2562a) · `berber-volkan/` (açık #e9edf0 + #0f766e) · `furkan-celebi/` (#2a2622 + #d6c2a8) · `cy-barber/` (açık #f1ecfa + #6d3fd1)

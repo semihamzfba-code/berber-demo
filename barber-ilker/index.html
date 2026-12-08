@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script>
+/* ==========================================================================
+   CONFIG — Başka berber için SADECE bu bloğu değiştirin.
+   (To reuse for another shop, edit ONLY this block.)
+   ========================================================================== */
+const CONFIG = {
+  name: "Barber İlker",
+  city: { tr: "Kepez/Antalya", en: "Kepez/Antalya" },
+  slogan: {
+    tr: "Hafta sonu geç saate kadar yanınızda.",
+    en: "With you late into the weekend."
+  },
+  demoBanner: {
+    tr: "DEMO · Bu site Barber İlker işletmesine sunulmak üzere hazırlanmış bir önizlemedir.",
+    en: "DEMO · This site is a preview prepared to be presented to Barber İlker."
+  },
+  address: "Kültür Mah. 3837. Sk., Kepez/Antalya",
+  phone: "+905443894099",              // tel: bağlantısı için
+  phoneDisplay: "+90 544 389 40 99",   // ekranda görünen
+  whatsapp: "905443894099",            // wa.me numarası
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=Barber+%C4%B0lker+Kepez&query_place_id=ChIJ1yu91d-RwxQRP-g49ZQITfU",
+
+  // Çalışma saatleri. day: 0=Pazar … 6=Cumartesi. open:null => kapalı
+  hours: {
+    0: null,
+    1: { open: "09:00", close: "22:00" },
+    2: { open: "09:00", close: "22:00" },
+    3: { open: "09:00", close: "22:00" },
+    4: { open: "09:00", close: "22:00" },
+    5: { open: "09:00", close: "22:00" },
+    6: { open: "09:00", close: "23:30" }
+  },
+  slots: { first: "09:00", last: "21:30", stepMinutes: 30 },
+  bookingDays: 14,
+
+  services: [
+    { id: "cut",    icon: "cut",   tr: { name: "Saç Kesimi", desc: "Yüz hatlarınıza ve tarzınıza uygun kesim." },
+                                    en: { name: "Haircut", desc: "A cut that suits your features and your style." } },
+    { id: "beard",  icon: "beard", tr: { name: "Sakal Tıraşı ve Şekillendirme", desc: "Sakalınızın temiz hatlarla şekillendirilmesi." },
+                                    en: { name: "Beard Shave & Shaping", desc: "Beard trimmed and shaped with clean lines." } },
+    { id: "kids",   icon: "kids",  tr: { name: "Çocuk Tıraşı", desc: "Küçük beyler için özenli tıraş." },
+                                    en: { name: "Kids' Haircut", desc: "A careful cut for the little gentlemen." } },
+    { id: "skin",   icon: "skin",  tr: { name: "Cilt Bakımı", desc: "Yüz için ferahlatıcı bakım uygulaması." },
+                                    en: { name: "Skin Care", desc: "A refreshing facial care treatment." } },
+    { id: "groom",  icon: "groom", tr: { name: "Damat Tıraşı", desc: "Özel gününüz için hazırlık." },
+                                    en: { name: "Groom Package", desc: "Preparation for your special day." } }
+  ],
+  teamPlaceholders: 3,
+
+  kvkk: {
+    tr: [
+      "Bu metin genel bilgilendirme amaçlı bir örnektir; yayına almadan önce işletme ve hukuk danışmanı tarafından güncellenmelidir.",
+      "Veri sorumlusu: Barber İlker. Randevu formuna yazdığınız ad, telefon ve not bilgileri yalnızca randevu talebinizi iletmek amacıyla kullanılır.",
+      "Demo sürümde bu bilgiler sunucuya kaydedilmez; siz 'Gönder' düğmesine bastığınızda WhatsApp uygulamasında hazır mesaj olarak açılır ve iletim WhatsApp üzerinden gerçekleşir.",
+      "6698 sayılı KVKK kapsamında; verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini isteme haklarına sahipsiniz. Taleplerinizi işletmenin iletişim bilgileri üzerinden iletebilirsiniz."
+    ],
+    en: [
+      "This text is a generic sample for information only; it must be reviewed by the business and legal counsel before going live.",
+      "Data controller: Barber İlker. The name, phone and note you enter in the booking form are used only to send your appointment request.",
+      "In the demo version this data is not stored on a server; when you press 'Send' it opens as a ready-made message in WhatsApp and is delivered through WhatsApp.",
+      "Under Turkish Law No. 6698 (KVKK) you have the right to ask whether your data is processed and to request correction or deletion. You may send requests via the business's contact details."
+    ]
+  }
+};
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a2622">
+<title>Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a2622'/%3E%3Cpath d='M20 46 40 14M44 46 24 14' stroke='%235eead4' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0a2622; --bg2:#0f322d; --card:#123a34; --line:#225d54;
+  --gold:#5eead4; --gold2:#a7f3e6; --text:#e8f7f4; --ink:#0a2622; --muted:#97b9b3;
+  --strip:40px; --head:56px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);padding-top:calc(var(--strip) + var(--head));overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2}
+section{padding:64px 20px;scroll-margin-top:calc(var(--strip) + var(--head) - 8px)}
+.wrap{max-width:1040px;margin:0 auto}
+.alt{background:var(--bg2)}
+.eyebrow{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:.72rem;margin-bottom:8px}
+h2{font-size:clamp(1.7rem,6vw,2.4rem);margin-bottom:10px}
+h2::after{content:"";display:block;width:56px;height:2px;margin-top:14px;background:linear-gradient(90deg,var(--gold),transparent)}
+.lead{color:var(--muted);max-width:620px;margin:14px 0 30px}
+
+/* demo strip + header */
+.strip{position:fixed;top:0;left:0;right:0;height:var(--strip);z-index:60;background:var(--gold);color:var(--ink);font-size:.64rem;font-weight:600;line-height:1.25;padding:0 10px;display:flex;align-items:center;justify-content:center;text-align:center;letter-spacing:.01em}
+header{position:fixed;top:var(--strip);left:0;right:0;height:var(--head);z-index:50;background:rgba(10,38,34,0.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px}
+.brand{font-family:var(--serif);color:var(--gold2);text-decoration:none;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{display:none;gap:18px;font-size:.88rem}
+nav a{text-decoration:none;color:var(--muted);transition:color .2s}
+nav a:hover{color:var(--gold2)}
+.lang{display:flex;border:1px solid var(--gold);border-radius:999px;overflow:hidden;flex:none}
+.lang button{background:none;border:0;color:var(--gold);padding:6px 12px;font:600 .78rem var(--sans);cursor:pointer;transition:background .2s,color .2s}
+.lang button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+@media(min-width:900px){nav{display:flex}.strip{font-size:.78rem;--strip:28px}:root{--strip:28px}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:999px;font:600 .95rem var(--sans);text-decoration:none;border:1.5px solid var(--gold);cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s;min-height:48px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(94,234,212,.22)}
+.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--gold2)}
+.btn svg{width:20px;height:20px}
+
+/* hero */
+.hero{padding-top:36px;padding-bottom:56px;text-align:center;background:radial-gradient(ellipse at 50% 0,#16413b 0,transparent 65%)}
+.hero .art{width:150px;height:150px;margin:0 auto 18px;position:relative}
+.hero h1{font-size:clamp(2rem,9vw,3.6rem);color:var(--text)}
+.hero h1 span{color:var(--gold2)}
+.hero .city{color:var(--gold);letter-spacing:.25em;text-transform:uppercase;font-size:.75rem;margin-bottom:12px}
+.hero .slogan{color:var(--muted);font-size:1.1rem;margin:14px auto 26px;max-width:480px;font-style:italic;font-family:var(--serif)}
+.cta{display:flex;flex-direction:column;gap:12px;max-width:340px;margin:0 auto}
+@media(min-width:640px){.cta{flex-direction:row;max-width:none;justify-content:center}}
+.pole{display:inline-block;width:14px;height:64px;border-radius:7px;border:2px solid var(--gold);background:repeating-linear-gradient(-45deg,var(--gold) 0 8px,var(--text) 8px 16px,#236157 16px 24px);background-size:34px 34px;animation:pole 1.6s linear infinite;vertical-align:middle}
+@keyframes pole{to{background-position:0 34px}}
+.blade-a{transform-origin:50px 44px;animation:snipA 2.6s ease-in-out infinite}
+.blade-b{transform-origin:50px 44px;animation:snipB 2.6s ease-in-out infinite}
+@keyframes snipA{0%,60%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}45%{transform:rotate(0)}}
+@keyframes snipB{0%,60%,100%{transform:rotate(0)}30%{transform:rotate(9deg)}45%{transform:rotate(0)}}
+
+/* cards */
+.grid{display:grid;gap:14px}
+.services{grid-template-columns:1fr}
+@media(min-width:640px){.services{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:960px){.services{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);border-color:var(--gold)}
+.svc .ico{width:48px;height:48px;margin-bottom:12px}
+.svc h3{font-size:1.15rem;margin-bottom:6px}
+.svc p{color:var(--muted);font-size:.92rem}
+.svc .price{margin-top:12px;font-size:.82rem;color:var(--gold2);border-top:1px dashed var(--line);padding-top:10px}
+
+/* styles */
+.styles{grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.styles{grid-template-columns:repeat(4,1fr)}}
+.style{cursor:pointer;text-align:center;padding:0;font:inherit;color:inherit;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.style .txt{padding:12px 10px 16px}
+.photo{display:block;flex:none;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#071b18}
+.photo.none{display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;border-bottom:1px dashed #307e72;color:var(--muted);font-size:.8rem;line-height:1.4}
+.style b{display:block;font-family:var(--serif);font-size:1.02rem;color:var(--text)}
+.style small{display:block;color:var(--muted);font-size:.8rem;margin-top:4px;line-height:1.4}
+.style.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 10px 26px rgba(94,234,212,.2);background:#17453e}
+.style.on::after{content:"✓";position:absolute;top:8px;right:8px;color:var(--ink);background:var(--gold);width:22px;height:22px;border-radius:50%;font-size:.8rem;line-height:22px;font-weight:700}
+.picked{margin-top:18px;min-height:26px;color:var(--gold2);font-size:.92rem}
+.picked a{color:var(--text)}
+
+/* face shapes */
+.faces{grid-template-columns:repeat(3,1fr)}
+@media(min-width:700px){.faces{grid-template-columns:repeat(6,1fr)}}
+.face{cursor:pointer;text-align:center;padding:14px 6px;font:inherit;color:inherit}
+.face svg{width:46px;height:54px;margin:0 auto 6px;overflow:visible}
+.face svg *{fill:none;stroke:var(--gold);stroke-width:2.4;stroke-linejoin:round}
+.face span{font-size:.88rem}
+.face[aria-pressed=true]{border-color:var(--gold);background:#17453e}
+.recs{margin-top:22px}
+.recs h3{font-size:1.2rem;margin-bottom:4px;color:var(--gold2)}
+.recs .intro{color:var(--muted);font-size:.92rem;margin-bottom:14px}
+.recgrid{grid-template-columns:1fr}
+@media(min-width:700px){.recgrid{grid-template-columns:repeat(3,1fr)}}
+.rec{display:flex;gap:14px;align-items:center;text-align:left;cursor:pointer;font:inherit;color:inherit;animation:rise .5s both}
+.rec:nth-child(2){animation-delay:.08s}.rec:nth-child(3){animation-delay:.16s}
+.rec .photo{width:76px;height:76px;flex:none;border-radius:10px;aspect-ratio:auto}
+.rec .photo.none{font-size:.62rem;padding:4px;border:1px dashed #307e72;border-radius:10px}
+.rec b{font-family:var(--serif);display:block;color:var(--text)}
+.rec span{font-size:.86rem;color:var(--muted);display:block;line-height:1.4}
+.rec.on{border-color:var(--gold);background:#17453e}
+.rec em{font-style:normal;font-size:.75rem;color:var(--gold2);display:block;margin-top:4px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tiny{font-size:.78rem;color:var(--muted);margin-top:14px}
+
+/* master + team */
+.placeholder{border:2px dashed var(--gold);border-radius:18px;padding:26px 20px;background:rgba(94,234,212,.04)}
+.placeholder p.main{font-family:var(--serif);font-size:1.15rem;color:var(--gold2);margin-bottom:14px}
+.placeholder .tpl{color:var(--muted);font-size:.92rem;border-left:3px solid var(--gold);padding-left:14px;font-style:italic}
+.tpl p+p{margin-top:8px}
+.team{grid-template-columns:1fr}
+@media(min-width:640px){.team{grid-template-columns:repeat(3,1fr)}}
+.member{text-align:center;position:relative;border-style:dashed;border-color:#307e72}
+.member svg{width:96px;height:96px;margin:0 auto 10px}
+.member b{font-family:var(--serif);font-size:1.1rem;display:block}
+.member span{color:var(--muted);font-size:.9rem}
+.member .badge{color:var(--ink);position:absolute;top:12px;right:12px;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:var(--ink);border-radius:999px;padding:2px 10px;font-weight:700}
+
+/* booking */
+form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+@media(min-width:700px){form{grid-template-columns:1fr 1fr;padding:28px}.full{grid-column:1/-1}}
+label{display:block;font-size:.82rem;color:var(--gold2);margin-bottom:5px;letter-spacing:.03em}
+input,select,textarea{width:100%;background:#0a2622;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:13px 12px;font:1rem var(--sans);min-height:48px;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus,.btn:focus-visible,.style:focus-visible,.face:focus-visible,.rec:focus-visible,.lang button:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offset:2px;border-color:var(--gold)}
+.err{color:#ff9d8f;font-size:.82rem;min-height:1.1em;margin-top:4px}
+.note{color:var(--muted);font-size:.84rem;margin-top:14px;text-align:center}
+
+/* info */
+.info{display:grid;gap:18px}
+@media(min-width:760px){.info{grid-template-columns:1fr 1fr}}
+.hours{width:100%;border-collapse:collapse}
+.hours td{padding:9px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.hours td:last-child{text-align:right;color:var(--gold2)}
+.hours tr.today td{color:var(--gold2);font-weight:600}
+.hours tr.closed td:last-child{color:var(--muted)}
+.info h3{margin-bottom:12px;font-size:1.2rem}
+.info p{margin-bottom:12px;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+
+footer{padding:32px 20px 40px;text-align:center;border-top:1px solid var(--line);color:var(--muted);font-size:.84rem}
+footer button{background:none;border:0;color:var(--gold2);font:inherit;text-decoration:underline;cursor:pointer;padding:8px}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--gold);border-radius:16px;max-width:560px;width:calc(100% - 32px);padding:24px;margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h3{margin-bottom:12px;color:var(--gold2)}
+dialog p{margin-bottom:10px;font-size:.92rem;color:var(--muted)}
+dialog .btn{margin-top:8px;width:100%}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+.hero-in>*{animation:rise .8s both}
+.hero-in>*:nth-child(2){animation-delay:.1s}.hero-in>*:nth-child(3){animation-delay:.2s}.hero-in>*:nth-child(4){animation-delay:.3s}.hero-in>*:nth-child(5){animation-delay:.4s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="strip" id="strip"></div>
+<header>
+  <a class="brand" href="#top" id="brandLink"></a>
+  <nav aria-label="Menu">
+    <a href="#hizmetler" data-i18n="nav_services"></a>
+    <a href="#stiller" data-i18n="nav_styles"></a>
+    <a href="#yuz" data-i18n="nav_face"></a>
+    <a href="#usta" data-i18n="nav_master"></a>
+    <a href="#randevu" data-i18n="nav_book"></a>
+    <a href="#iletisim" data-i18n="nav_contact"></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="tr" aria-pressed="true">TR</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<main id="top">
+<!-- 2) GİRİŞ -->
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 100 100" width="150" height="150" fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round">
+        <g class="blade-a"><circle cx="28" cy="80" r="10"/><path d="M34 71 L68 14"/></g>
+        <g class="blade-b"><circle cx="72" cy="80" r="10"/><path d="M66 71 L32 14"/></g>
+        <circle cx="50" cy="44" r="2.5" fill="#5eead4"/>
+      </svg>
+    </div>
+    <p class="city" id="heroCity"></p>
+    <h1 id="heroName"></h1>
+    <p class="slogan" id="heroSlogan"></p>
+    <div class="cta">
+      <a class="btn gold" id="callBtn" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span data-i18n="call_now"></span></a>
+      <a class="btn ghost" id="waBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 10c0 3 2 5 5 5l1.5-1.5-2-1-1 .8c-1-.4-1.8-1.200-2.200-2.200l.8-1-1-2z"/></svg><span data-i18n="wa_book"></span></a>
+    </div>
+  </div>
+</section>
+
+<!-- 3) HİZMETLER -->
+<section id="hizmetler" class="alt">
+  <div class="wrap">
+    <p class="eyebrow reveal" data-i18n="nav_services"></p>
+    <h2 class="reveal" data-i18n="services_title"></h2>
+    <div class="grid services" id="serviceGrid"></div>
+  </div>
+</section>
+
+<!-- 4) SAÇ TARZI -->
+<section id="stiller">
+  <div class="wrap">
+    <p class="eyebrow reveal" data-i18n="nav_styles"></p>
+    <h2 class="reveal" data-i18n="styles_title"></h2>
+    <p class="lead reveal" data-i18n="styles_lead"></p>
+    <div class="grid styles" id="styleGrid"></div>
+    <p class="picked" id="picked" aria-live="polite"></p>
+    <p class="tiny" data-i18n="photo_note"></p>
+  </div>
+</section>
+
+<!-- 5) YÜZ ŞEKLİ -->
+<section id="yuz" class="alt">
+  <div class="wrap">
+    <p class="eyebrow reveal" data-i18n="nav_face"></p>
+    <h2 class="reveal" data-i18n="face_title"></h2>
+    <p class="lead reveal" data-i18n="face_lead"></p>
+    <div class="grid faces" id="faceGrid"></div>
+    <div class="recs" id="recs" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 6) USTAMIZ -->
+<section id="usta">
+  <div class="wrap">
+    <p class="eyebrow reveal" data-i18n="nav_master"></p>
+    <h2 class="reveal" data-i18n="master_title"></h2>
+    <div class="placeholder reveal">
+      <p class="main" data-i18n="master_ph"></p>
+      <div class="tpl" id="masterTpl"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7) EKİBİMİZ -->
+<section id="ekip" class="alt">
+  <div class="wrap">
+    <p class="eyebrow reveal" data-i18n="nav_team"></p>
+    <h2 class="reveal" data-i18n="team_title"></h2>
+    <div class="grid team" id="teamGrid"></div>
+  </div>
+</section>
+
+<!-- 8) RANDEVU -->
+<section id="randevu">
+  <div class="wrap">
+    <p class="eyebrow reveal" data-i18n="nav_book"></p>
+    <h2 class="reveal" data-i18n="book_title"></h2>
+    <form id="bookForm" class="reveal" novalidate>
+      <div><label for="fService" data-i18n="f_service"></label><select id="fService" required></select><div class="err" id="eService"></div></div>
+      <div><label for="fStyle" data-i18n="f_style"></label><select id="fStyle"></select></div>
+      <div><label for="fBarber" data-i18n="f_barber"></label><select id="fBarber"></select></div>
+      <div><label for="fDate" data-i18n="f_date"></label><select id="fDate" required></select><div class="err" id="eDate"></div></div>
+      <div><label for="fTime" data-i18n="f_time"></label><select id="fTime" required></select><div class="err" id="eTime"></div></div>
+      <div><label for="fName" data-i18n="f_name"></label><input id="fName" autocomplete="name" required><div class="err" id="eName"></div></div>
+      <div class="full"><label for="fPhone" data-i18n="f_phone"></label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required><div class="err" id="ePhone"></div></div>
+      <div class="full"><label for="fNote" data-i18n="f_note"></label><textarea id="fNote" data-i18n-ph="f_note_ph"></textarea></div>
+      <div class="full"><button class="btn gold" type="submit" style="width:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/></svg><span data-i18n="f_send"></span></button></div>
+    </form>
+    <p class="note" data-i18n="demo_note"></p>
+  </div>
+</section>
+
+<!-- 9) SAATLER / ADRES / İLETİŞİM -->
+<section id="iletisim" class="alt">
+  <div class="wrap">
+    <p class="eyebrow reveal" data-i18n="nav_contact"></p>
+    <h2 class="reveal" data-i18n="contact_title"></h2>
+    <div class="info">
+      <div class="card reveal"><h3 data-i18n="hours_title"></h3><table class="hours" id="hoursTbl"></table></div>
+      <div class="card reveal">
+        <h3 data-i18n="address_title"></h3>
+        <p id="addr"></p>
+        <div class="stack">
+          <a class="btn gold" id="mapBtn" href="#" target="_blank" rel="noopener" data-i18n="map_btn"></a>
+          <a class="btn ghost" id="callBtn2" href="#"></a>
+          <a class="btn ghost" id="waBtn2" href="#" target="_blank" rel="noopener" data-i18n="wa_chat"></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p id="footName"></p>
+  <p style="margin-top:6px"><span data-i18n="foot_demo"></span></p>
+  <button type="button" id="kvkkBtn" data-i18n="kvkk_link"></button>
+</footer>
+
+<dialog id="kvkkDlg" aria-labelledby="kvkkTitle">
+  <h3 id="kvkkTitle" data-i18n="kvkk_title"></h3>
+  <div id="kvkkBody"></div>
+  <button class="btn gold" type="button" id="kvkkClose" data-i18n="close"></button>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+const C = CONFIG;
+const $ = (s, r=document) => r.querySelector(s);
+const el = (t, cls, html) => { const e=document.createElement(t); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
+let lang = "tr";
+try { const s = localStorage.getItem("lang"); if (s==="tr"||s==="en") lang=s; else if (!/^tr/i.test(navigator.language||"tr")) lang="en"; } catch(e){}
+const L = o => (o && (o[lang] ?? o.tr));
+
+/* ---------- UI metinleri / UI strings ---------- */
+const T = {
+ tr:{
+  nav_services:"Hizmetler", nav_styles:"Saç Stilleri", nav_face:"Yüz Şekli", nav_master:"Ustamız", nav_team:"Ekibimiz", nav_book:"Randevu", nav_contact:"İletişim",
+  call_now:"Hemen Ara", wa_book:"WhatsApp'tan Randevu", wa_chat:"WhatsApp ile Yaz",
+  services_title:"Hizmetlerimiz", price:"Fiyat bilgisi için arayın",
+  styles_title:"Saç Tarzınızı Seçin", styles_lead:"Bir stile dokunun; seçiminiz randevu formuna otomatik eklenir.",
+  photo_note:"Örnek görsel; kendi çalışmalarınızla değiştirilebilir.", photo_alt:"Örnek görsel: {s} saç modeli", photo_missing:"Görsel eklenecek",
+  picked_none:"", picked_yes:"Seçilen stil: <b>{s}</b> — randevu formuna eklendi. <a href=\"#randevu\">Randevuya git →</a>",
+  face_title:"Yüz Şeklinize Göre Öneri", face_lead:"Yüz şeklinizi seçin, size uygun stilleri ve nedenlerini görün.",
+  face_for:"{f} yüz için öneriler", face_tap:"Bir öneriye dokunarak stili seçebilirsiniz.", face_sel:"Seçmek için dokunun", face_selected:"Seçildi ✓",
+  face_note:"Bunlar genel önerilerdir; saç yapınıza göre ustanıza danışın.",
+  master_title:"Ustamız", master_ph:"Bu alanda ustanızın hikayesi, deneyim yılı ve uzmanlıkları yer alacak.",
+  tpl:["[Usta Adı], [X] yıldır erkek kuaförlüğü yapmaktadır.","[Mesleğe nasıl başladı, nerede çalıştı / eğitim aldı — 1-2 cümle.]","Uzmanlık alanları: [Fade] · [Klasik tıraş] · [Sakal tasarımı] · [Damat tıraşı]","[Müşterilerine verdiği söz veya çalışma anlayışı — 1 cümle.]"],
+  team_title:"Ekibimiz", sample:"Örnek", name_ph:"[Ad]", spec_ph:"[Uzmanlık]",
+  book_title:"Randevu Al",
+  f_service:"Hizmet", f_style:"Saç stili", f_barber:"Usta", f_date:"Tarih", f_time:"Saat", f_name:"Adınız", f_phone:"Telefon", f_note:"Not", f_note_ph:"İsteğe bağlı", f_send:"WhatsApp ile Gönder",
+  choose:"Seçiniz", style_none:"Seçmedim / ustaya danışırım", any:"Fark etmez", master:"Usta", member:"Ekip üyesi {n} (örnek)",
+  e_req:"Bu alan gerekli.", e_phone:"Geçerli bir telefon numarası girin.",
+  demo_note:"Demo sürümde randevular WhatsApp'a iletilir; tam sürümde online takvim ve yönetim paneli bulunur.",
+  contact_title:"Çalışma Saatleri ve Adres", hours_title:"Çalışma Saatleri", address_title:"Adres ve İletişim", map_btn:"Haritada Aç", closed:"Kapalı",
+  foot_demo:"Demo önizleme · Tüm içerik örnek amaçlıdır.", kvkk_link:"KVKK Aydınlatma Metni", kvkk_title:"KVKK Aydınlatma Metni", close:"Kapat",
+  msg_hello:"Merhaba, {b} için randevu talep ediyorum.", msg_quick:"Merhaba, randevu almak istiyorum.",
+  m_service:"Hizmet", m_style:"Saç stili", m_barber:"Usta", m_date:"Tarih", m_time:"Saat", m_name:"Ad", m_phone:"Telefon", m_note:"Not", locale:"tr-TR"
+ },
+ en:{
+  nav_services:"Services", nav_styles:"Hair Styles", nav_face:"Face Shape", nav_master:"Our Master", nav_team:"Our Team", nav_book:"Booking", nav_contact:"Contact",
+  call_now:"Call Now", wa_book:"Book on WhatsApp", wa_chat:"Message on WhatsApp",
+  services_title:"Our Services", price:"Call for pricing",
+  styles_title:"Pick Your Hair Style", styles_lead:"Tap a style; your choice is added to the booking form automatically.",
+  photo_note:"Sample image; can be replaced with your own work.", photo_alt:"Sample image: {s} hairstyle", photo_missing:"Image to be added",
+  picked_none:"", picked_yes:"Selected style: <b>{s}</b> — added to the booking form. <a href=\"#randevu\">Go to booking →</a>",
+  face_title:"Suggestions by Face Shape", face_lead:"Choose your face shape to see matching styles and why they work.",
+  face_for:"Suggestions for a {f} face", face_tap:"Tap a suggestion to select that style.", face_sel:"Tap to select", face_selected:"Selected ✓",
+  face_note:"These are general suggestions; ask your barber based on your hair type.",
+  master_title:"Our Master", master_ph:"This area will feature your master's story, years of experience and specialties.",
+  tpl:["[Master's Name] has worked as a men's barber for [X] years.","[How they started, where they worked / trained — 1-2 sentences.]","Specialties: [Fade] · [Classic shave] · [Beard design] · [Groom package]","[Their promise to clients or approach to the craft — 1 sentence.]"],
+  team_title:"Our Team", sample:"Sample", name_ph:"[Name]", spec_ph:"[Specialty]",
+  book_title:"Book an Appointment",
+  f_service:"Service", f_style:"Hair style", f_barber:"Barber", f_date:"Date", f_time:"Time", f_name:"Your name", f_phone:"Phone", f_note:"Note", f_note_ph:"Optional", f_send:"Send via WhatsApp",
+  choose:"Select", style_none:"Not chosen / I'll ask the barber", any:"No preference", master:"Master", member:"Team member {n} (sample)",
+  e_req:"This field is required.", e_phone:"Enter a valid phone number.",
+  demo_note:"In the demo version, appointments are forwarded to WhatsApp; the full version includes an online calendar and an admin panel.",
+  contact_title:"Opening Hours & Address", hours_title:"Opening Hours", address_title:"Address & Contact", map_btn:"Open in Maps", closed:"Closed",
+  foot_demo:"Demo preview · All content is for illustration only.", kvkk_link:"Privacy Notice (KVKK)", kvkk_title:"Privacy Notice (KVKK)", close:"Close",
+  msg_hello:"Hello, I would like to request an appointment at {b}.", msg_quick:"Hello, I would like to book an appointment.",
+  m_service:"Service", m_style:"Hair style", m_barber:"Barber", m_date:"Date", m_time:"Time", m_name:"Name", m_phone:"Phone", m_note:"Note", locale:"en-GB"
+ }
+};
+const t = (k, v) => { let s = T[lang][k] ?? k; if (v) for (const x in v) s = s.replace("{"+x+"}", v[x]); return s; };
+
+/* ---------- Veri: saç stilleri / yüz şekilleri ---------- */
+const STYLES = [
+ {id:"fade",img:"../sihirli-eller/img/fade.webp",   tr:["Fade","Yanlar ve ense kademeli kısalır; temiz, modern görünüm."], en:["Fade","Sides and neck taper gradually; a clean, modern look."]},
+ {id:"undercut",img:"../sihirli-eller/img/undercut.webp",tr:["Undercut","Yanlar kısa, üst uzun; belirgin kontrast."], en:["Undercut","Short sides, longer top; strong contrast."]},
+ {id:"pompadour",img:"../sihirli-eller/img/pompadour.webp",tr:["Pompadour","Önde yükselen, geriye taranan hacimli üst."], en:["Pompadour","Voluminous top swept up at the front and back."]},
+ {id:"buzz",img:"../sihirli-eller/img/buzz.webp",   tr:["Buzz Cut","Tüm saç eşit ve kısa; bakımı en kolay."], en:["Buzz Cut","Even, very short length; easiest upkeep."]},
+ {id:"sidepart",img:"../sihirli-eller/img/sidepart.webp",tr:["Side Part","Yandan ayrılmış, taranmış klasik şık görünüm."], en:["Side Part","Classic, combed look with a defined side parting."]},
+ {id:"quiff",img:"../sihirli-eller/img/quiff.webp",  tr:["Textured Quiff","Dokulu, yukarı ve öne yönlenen hacimli üst."], en:["Textured Quiff","Textured top styled up and forward."]},
+ {id:"curly",img:"../sihirli-eller/img/curly.webp",  tr:["Kıvırcık Stil","Doğal bukleleri öne çıkaran hacimli kesim."], en:["Curly Style","Voluminous cut that shows off natural curls."]}
+];
+const photo = id => {
+  const st = styleById(id), name = st[lang][0];
+  return st.img
+    ? `<img class="photo" src="${st.img}" width="300" height="300" loading="lazy" decoding="async" alt="${t("photo_alt",{s:name})}">`
+    : `<div class="photo none" role="img" aria-label="${name}">${t("photo_missing")}</div>`;
+};
+
+const FACES = [
+ {id:"oval",   tr:"Oval", en:"Oval", icon:'<ellipse cx="30" cy="35" rx="18" ry="26"/>',
+  intro:{tr:"Dengeli oranlar: çoğu stil yakışır.", en:"Balanced proportions: most styles work."},
+  recs:[["pompadour",{tr:"Dengeli oranları öne çıkarır, hacim yüzü bozmaz.",en:"Shows off balanced proportions; volume doesn't distort the face."}],
+        ["sidepart",{tr:"Düzgün hatları klasik bir şıklıkla vurgular.",en:"Highlights even features with classic polish."}],
+        ["quiff",{tr:"Yüz oranını bozmadan dinamik doku katar.",en:"Adds dynamic texture without upsetting proportions."}]]},
+ {id:"round",  tr:"Yuvarlak", en:"Round", icon:'<circle cx="30" cy="35" r="25"/>',
+  intro:{tr:"Hedef: yüzü uzatmak ve yanları inceltmek.", en:"Goal: add length and slim the sides."},
+  recs:[["pompadour",{tr:"Üstteki yükseklik yüzü daha uzun gösterir.",en:"Height on top makes the face look longer."}],
+        ["fade",{tr:"Yanlardaki kısalık yüzü inceltir.",en:"Short sides slim the face."}],
+        ["undercut",{tr:"Yan kontrast yüze çizgi ve yükseklik katar.",en:"Side contrast adds definition and height."}]]},
+ {id:"square", tr:"Kare", en:"Square", icon:'<rect x="10" y="12" width="40" height="46" rx="8"/>',
+  intro:{tr:"Güçlü çene hattı: ya dengeleyin ya vurgulayın.", en:"Strong jawline: balance it or show it off."},
+  recs:[,
+        ["buzz",{tr:"Keskin hatları sade ve maskülen vurgular.",en:"Emphasizes sharp lines in a clean, masculine way."}],
+        ["sidepart",{tr:"Köşeli hatları klasik bir görünümle yumuşatır.",en:"Softens angular lines with a classic look."}]]},
+ {id:"long",   tr:"Uzun", en:"Long", icon:'<ellipse cx="30" cy="35" rx="15" ry="31"/>',
+  intro:{tr:"Hedef: yüzü kısaltmak, yanlara hacim vermek.", en:"Goal: shorten the face and add side volume."},
+  recs:[,
+        ["curly",{tr:"Yanlardaki hacim yüzü genişletir.",en:"Volume at the sides widens the face."}],
+        ["sidepart",{tr:"Yana taranan hacim uzunluğu dengeler.",en:"Hair swept sideways balances the length."}]]},
+ {id:"heart",  tr:"Kalp", en:"Heart", icon:'<path d="M8 16C8 8 52 8 52 16C52 36 40 52 30 62C20 52 8 36 8 16Z"/>',
+  intro:{tr:"Geniş alın, dar çene: alt-üst dengesi hedeflenir.", en:"Wide forehead, narrow chin: aim to balance top and bottom."},
+  recs:[["sidepart",{tr:"Alnı kısmen kapatıp alın–çene oranını dengeler.",en:"Partly covers the forehead to balance forehead and chin."}],
+        ["curly",{tr:"Doğal hacim ve kâkül geniş alnı yumuşatır.",en:"Natural volume and fringe soften a wide forehead."}]]},
+ {id:"diamond",tr:"Elmas", en:"Diamond", icon:'<path d="M30 6C38 8 42 16 52 34C44 52 38 60 30 64C22 60 16 52 8 34C18 16 22 8 30 6Z"/>',
+  intro:{tr:"Geniş elmacık kemikleri: alın ve çeneye denge katın.", en:"Wide cheekbones: add balance at forehead and jaw."},
+  recs:[,
+        ["quiff",{tr:"Üstteki doku alın hizasına genişlik katar.",en:"Top texture adds width at the forehead."}],
+        ["curly",{tr:"Alın ve yan hacim elmacık vurgusunu dengeler.",en:"Volume at the front and sides balances the cheekbones."}]]}
+];
+
+const ICONS = {
+ cut:'<path d="M12 8l24 30M36 8L12 38"/><circle cx="12" cy="40" r="4.500"/><circle cx="36" cy="40" r="4.500"/>',
+ beard:'<path d="M10 12C10 34 17 43 24 43C31 43 38 34 38 12C33 21 15 21 10 12Z"/><path d="M17 29Q24 24 31 29"/>',
+ kids:'<circle cx="24" cy="27" r="12"/><path d="M12 24C13 10 35 10 36 24"/><path d="M20 28h.1M28 28h.1M21 33q3 2 6 0"/><path d="M38 8l1.200 2.800 2.800.4-2.100 2 .5 2.800-2.400-1.400-2.500 1.400.6-2.800-2.100-2 2.800-.4z"/>',
+ skin:'<path d="M22 6C22 6 11 19 11 28A11 11 0 0 0 33 28C33 19 22 6 22 6Z"/><path d="M38 10v8M34 14h8M38 28v6M35 31h6"/>',
+ groom:'<path d="M24 24L7 13V35ZM24 24L41 13V35Z"/><rect x="21" y="19" width="6" height="10" rx="2"/>'
+};
+const svcIcon = k => `<svg class="ico" viewBox="0 0 48 48" fill="none" stroke="#5eead4" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||ICONS.cut}</svg>`;
+const silhouette = '<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" fill="#16413b" stroke="#307e72" stroke-dasharray="3 4"/><circle cx="48" cy="38" r="15" fill="#6e8480"/><path d="M18 82C20 64 34 58 48 58C62 58 76 64 78 82A46 46 0 0 1 18 82Z" fill="#6e8480"/></svg>';
+
+/* ---------- Durum / state ---------- */
+let selStyle = "", selFace = "", selBarber = "any";
+const styleById = id => STYLES.find(s => s.id===id);
+
+/* ---------- Render ---------- */
+function applyStatic(){
+  document.documentElement.lang = lang;
+  document.title = C.name + " — Demo";
+  $("#strip").textContent = L(C.demoBanner);
+  $("#brandLink").textContent = C.name;
+  $("#heroCity").textContent = L(C.city);
+  $("#heroName").textContent = C.name;
+  $("#heroSlogan").textContent = L(C.slogan);
+  $("#footName").textContent = "© " + C.name + " · " + L(C.city);
+  document.querySelectorAll("[data-i18n]").forEach(n => n.textContent = t(n.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(n => n.placeholder = t(n.dataset.i18nPh));
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang===lang));
+  const wa = "https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent(t("msg_quick"));
+  $("#callBtn").href = $("#callBtn2").href = "tel:"+C.phone;
+  $("#callBtn2").textContent = C.phoneDisplay;
+  $("#waBtn").href = $("#waBtn2").href = wa;
+  $("#mapBtn").href = C.mapUrl;
+  $("#addr").textContent = C.address;
+  $("#masterTpl").innerHTML = T[lang].tpl.map(x => "<p>"+x+"</p>").join("");
+  $("#kvkkBody").innerHTML = L(C.kvkk).map(x => "<p>"+x+"</p>").join("");
+}
+function renderServices(){
+  const g = $("#serviceGrid"); g.innerHTML = "";
+  C.services.forEach(s => {
+    const c = el("div","card svc reveal in", svcIcon(s.icon)+`<h3>${L(s).name}</h3><p>${L(s).desc}</p><div class="price">${t("price")}</div>`);
+    g.appendChild(c);
+  });
+}
+function renderStyles(){
+  const g = $("#styleGrid"); g.innerHTML = "";
+  STYLES.forEach(s => {
+    const b = el("button","card style"+(s.id===selStyle?" on":""), photo(s.id)+`<div class="txt"><b>${s[lang][0]}</b><small>${s[lang][1]}</small></div>`);
+    b.type = "button"; b.setAttribute("aria-pressed", s.id===selStyle);
+    b.onclick = () => pickStyle(s.id===selStyle ? "" : s.id);
+    g.appendChild(b);
+  });
+  const p = $("#picked");
+  p.innerHTML = selStyle ? t("picked_yes",{s:styleById(selStyle)[lang][0]}) : "";
+}
+function renderFaces(){
+  const g = $("#faceGrid"); g.innerHTML = "";
+  FACES.forEach(f => {
+    const b = el("button","card face", `<svg viewBox="0 0 60 70" aria-hidden="true">${f.icon}</svg><span>${f[lang]}</span>`);
+    b.type="button"; b.setAttribute("aria-pressed", f.id===selFace);
+    b.onclick = () => { selFace = f.id; renderFaces(); renderRecs(); };
+    g.appendChild(b);
+  });
+  renderRecs();
+}
+function renderRecs(){
+  const box = $("#recs"); box.innerHTML = "";
+  const f = FACES.find(x => x.id===selFace); if (!f) return;
+  box.appendChild(el("h3",null,t("face_for",{f:f[lang]})));
+  box.appendChild(el("p","intro",f.intro[lang]+" "+t("face_tap")));
+  const g = el("div","grid recgrid");
+  f.recs.forEach(([id,why]) => {
+    const on = id===selStyle;
+    const b = el("button","card rec"+(on?" on":""), photo(id)+`<div><b>${styleById(id)[lang][0]}</b><span>${why[lang]}</span><em>${on?t("face_selected"):t("face_sel")}</em></div>`);
+    b.type="button";
+    b.onclick = () => pickStyle(id, true);
+    g.appendChild(b);
+  });
+  box.appendChild(g);
+  box.appendChild(el("p","tiny",t("face_note")));
+}
+function renderTeam(){
+  const g = $("#teamGrid"); g.innerHTML = "";
+  for (let i=0;i<C.teamPlaceholders;i++){
+    g.appendChild(el("div","card member reveal in", `<span class="badge">${t("sample")}</span>${silhouette}<b>${t("name_ph")}</b><span>${t("spec_ph")}</span>`));
+  }
+}
+function renderHours(){
+  const tb = $("#hoursTbl"); tb.innerHTML = "";
+  const today = new Date().getDay();
+  [1,2,3,4,5,6,0].forEach(d => {
+    const h = C.hours[d];
+    const name = new Date(2024,0,7+d).toLocaleDateString(t("locale"),{weekday:"long"});
+    const tr = el("tr", (d===today?"today ":"")+(h?"":"closed"), `<td>${name}</td><td>${h?h.open+" – "+h.close:t("closed")}</td>`);
+    tb.appendChild(tr);
+  });
+}
+
+/* ---------- Randevu formu / booking form ---------- */
+const fService=$("#fService"), fStyle=$("#fStyle"), fBarber=$("#fBarber"), fDate=$("#fDate"), fTime=$("#fTime");
+const pad = n => String(n).padStart(2,"0");
+const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const opt = (v,txt) => { const o=document.createElement("option"); o.value=v; o.textContent=txt; return o; };
+function fillSelect(sel, items, keep){
+  const cur = keep ?? sel.value; sel.innerHTML = "";
+  items.forEach(i => sel.appendChild(opt(i[0],i[1])));
+  if ([...sel.options].some(o => o.value===cur)) sel.value = cur;
+}
+function renderFormOptions(){
+  fillSelect(fService, [["",t("choose")]].concat(C.services.map(s => [s.id, L(s).name])));
+  fillSelect(fStyle, [["",t("style_none")]].concat(STYLES.map(s => [s.id, s[lang][0]])), selStyle);
+  const barbers = [["any",t("any")],["master",t("master")]];
+  for (let i=1;i<=C.teamPlaceholders;i++) barbers.push(["m"+i, t("member",{n:i})]);
+  fillSelect(fBarber, barbers);
+  // tarihler
+  const curDate = fDate.value, days = [];
+  const now = new Date();
+  for (let i=0;i<C.bookingDays;i++){
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate()+i);
+    if (C.hours[d.getDay()]) days.push([iso(d), d.toLocaleDateString(t("locale"),{weekday:"short",day:"numeric",month:"long"})]);
+  }
+  fillSelect(fDate, [["",t("choose")]].concat(days), curDate);
+  renderTimes();
+}
+function renderTimes(){
+  const cur = fTime.value, items = [["",t("choose")]];
+  const toMin = s => { const [h,m]=s.split(":").map(Number); return h*60+m; };
+  const now = new Date(), isToday = fDate.value===iso(now), nowMin = now.getHours()*60+now.getMinutes();
+  for (let m=toMin(C.slots.first); m<=toMin(C.slots.last); m+=C.slots.stepMinutes){
+    if (isToday && m<=nowMin) continue;
+    items.push([pad(Math.floor(m/60))+":"+pad(m%60), pad(Math.floor(m/60))+":"+pad(m%60)]);
+  }
+  fillSelect(fTime, items, cur);
+}
+function pickStyle(id, fromRec){
+  selStyle = id; fStyle.value = id;
+  renderStyles(); renderRecs();
+}
+fStyle.onchange = () => { selStyle = fStyle.value; renderStyles(); renderRecs(); };
+fDate.onchange = renderTimes;
+
+const setErr = (id, msg) => { $("#"+id).textContent = msg||""; };
+$("#bookForm").addEventListener("submit", e => {
+  e.preventDefault();
+  let ok = true;
+  const need = (inp, err) => { if (!inp.value.trim()){ setErr(err,t("e_req")); ok=false; } else setErr(err); };
+  need(fService,"eService"); need(fDate,"eDate"); need(fTime,"eTime"); need($("#fName"),"eName");
+  const ph = $("#fPhone").value.replace(/\D/g,"");
+  if (ph.length<10){ setErr("ePhone",t("e_phone")); ok=false; } else setErr("ePhone");
+  if (!ok){ const bad = document.querySelector(".err:not(:empty)"); if (bad) bad.parentElement.querySelector("select,input").focus(); return; }
+  const txt = o => o.options[o.selectedIndex].textContent;
+  const lines = [t("msg_hello",{b:C.name}),
+    t("m_service")+": "+txt(fService),
+    t("m_style")+": "+(fStyle.value?txt(fStyle):"-"),
+    t("m_barber")+": "+txt(fBarber),
+    t("m_date")+": "+txt(fDate),
+    t("m_time")+": "+fTime.value,
+    t("m_name")+": "+$("#fName").value.trim(),
+    t("m_phone")+": "+$("#fPhone").value.trim()];
+  const note = $("#fNote").value.trim(); if (note) lines.push(t("m_note")+": "+note);
+  const url = "https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent(lines.join("\n"));
+  const w = window.open(url,"_blank"); if (w) { try{ w.opener = null; }catch(e){} } else location.href = url;
+});
+
+/* ---------- Dil / lang ---------- */
+function renderAll(){
+  applyStatic(); renderServices(); renderStyles(); renderFaces(); renderTeam(); renderHours(); renderFormOptions();
+}
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
+  lang = b.dataset.lang; try{ localStorage.setItem("lang",lang);}catch(e){}
+  renderAll();
+});
+
+/* KVKK */
+const dlg = $("#kvkkDlg");
+$("#kvkkBtn").onclick = () => dlg.showModal ? dlg.showModal() : dlg.setAttribute("open","");
+$("#kvkkClose").onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute("open");
+dlg.addEventListener("click", e => { if (e.target===dlg) dlg.close(); });
+
+renderAll();
+
+/* scroll reveal */
+const rv = document.querySelectorAll(".reveal:not(.in)");
+if ("IntersectionObserver" in window){
+  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting){ x.target.classList.add("in"); io.unobserve(x.target);} }), {threshold:.12});
+  rv.forEach(n => io.observe(n));
+} else rv.forEach(n => n.classList.add("in"));
+})();
+</script>
+</body>
+</html>
