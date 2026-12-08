@@ -15,7 +15,7 @@ def config(s):
     def hr(): return {"open":s["open"],"close":s["close"]}
     h,m=map(int,s["close"].split(":")); t=h*60+m-30; last=f"{t//60:02d}:{t%60:02d}"
     ph="".join(c for c in s["phone"] if c.isdigit() or c=="+")
-    hours="{\n    0: null,\n"+",\n".join(f'    {d}: {{ open: "{s["open"]}", close: "{s["close"]}" }}' for d in range(1,7))+"\n  }"
+    hours="{\n    0: null,\n"+",\n".join(f'    {d}: {{ open: "{s["open"]}", close: "{s.get("close_sat",s["close"]) if d==6 else s["close"]}" }}' for d in range(1,7))+"\n  }"
     c=head[head.index("const CONFIG = {"):]
     c=re.sub(r'name: "[^"]*"',f'name: {json.dumps(n,ensure_ascii=False)}',c,1)
     c=re.sub(r'city: \{[^\n]*\},',f'city: {{ tr: "{city}", en: "{city}" }},',c,1)
